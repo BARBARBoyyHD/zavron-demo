@@ -27,13 +27,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
 
-  if (!verifyPin("panitia", parsed.data.pin)) {
+  if (!(await verifyPin("panitia", parsed.data.pin))) {
     recordLoginFailure(ip);
     return NextResponse.json({ error: "invalid_credentials" }, { status: 401 });
   }
 
   clearLoginFailures(ip);
   const response = NextResponse.json({ staffId: parsed.data.staffId });
-  response.cookies.set(SESSION_COOKIE, createSessionToken(parsed.data.staffId), sessionCookieOptions());
+  response.cookies.set(SESSION_COOKIE, await createSessionToken(parsed.data.staffId), sessionCookieOptions());
   return response;
 }

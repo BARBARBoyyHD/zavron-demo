@@ -295,6 +295,38 @@ cached across tokens.
     restart → first request re-adds the column (`phone` in `PRAGMA table_info`), old rows
     `null`, no 500s. Fresh seed gives 4 demo phones (sub-001/004/007/009).
 
+## Cloudflare D1 conversion (Workers + OpenNext)
+
+- **Data layer → D1**: `src/lib/intimate/cf.ts` (minimal `D1Database` typing +
+  `getCloudflareContext({ async: true })` bindings + `readEnv` with `.env.local` fallback),
+  `db.ts` (idempotent bootstrap: DDL batch, `PRAGMA table_info` phone migration, seed via
+  `INSERT OR IGNORE`; plain `bootstrapped` boolean instead of a cached promise because
+  Workers drops promises created by an ended request), `repository.ts`, `auth.ts` and
+  `guests.ts` are all async D1. Check-in stays atomic via guarded
+  `UPDATE … WHERE check_in_at IS NULL` + `meta.changes`; Excel import uses one `db.batch()`.
+  All routes/pages await the calls (`panitia/page.tsx`, `undangan/[token]/page.tsx`, 9 API routes).
+- **Config**: `wrangler.jsonc` (name `irpan-dan-fira` to match the existing CF Worker,
+  `main: .open-next/worker.js`, `compatibility_date 2026-12-17`, flags `nodejs_compat` +
+  `global_fetch_strictly_public`, `assets` → `ASSETS`, `d1_databases` binding `DB` →
+  `irpan-dan-fira-db` with placeholder id, observability), `open-next.config.ts`
+  (`defineCloudflareConfig({})`, no R2/DO cache needed), `public/_headers` (immutable
+  `/_next/static/*`, 1 day `/asset/*`), `migrations/0001_init.sql`, `.dev.vars.example`
+  (real `.dev.vars` gitignored), `next.config.ts` calls `initOpenNextCloudflareForDev()`
+  and no longer enables `cacheComponents`/`partialPrefetching` (OpenNext Workers hangs on
+  dynamic routes with them — #1464/#1518; `instant = false` exports removed).
+- **Why the first Cloudflare build failed**: the pushed commit predated the D1 work, so
+  the CF build auto-ran `@opennextjs/cloudflare migrate`, which created its own
+  `wrangler.jsonc` (worker `irpan-dan-fira`, no D1) + template with
+  `WORKER_SELF_REFERENCE` pointing at `wedding-site` → Cloudflare API error 10143. With
+  the repo config below pushed, no migrate runs.
+- **Verified locally (no CF account needed)**: `npm run dev` with local D1 (guest page,
+  login, add+WA, import 4/1/1, template/export, validate → check-in → 409 dup, search,
+  overview 14, logout 401, guest 200) and the real Worker runtime via `npx wrangler dev
+  --port 8788` after `npm run cf:build`: `/` 200, `/preview` 200, `/panitia` 200, unknown
+  token 404, D1 auto-seeded (9 subfamilies), and the full E2E flow incl. exceljs
+  (template 10 441 B, export 7 436 B, both `PK` zip) on workerd. Local D1 sqlite lives in
+  `.wrangler/state/v3/d1`.
+
 ## Verification (lanjutan)
 - HTTP acceptance script (46 checks, scratch `verify-intimate.mjs`): unauthenticated 401s,
   wrong PIN, login, overview shape, token validation (raw + URL + unknown + malformed +

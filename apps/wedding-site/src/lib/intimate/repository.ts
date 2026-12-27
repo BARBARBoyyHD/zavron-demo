@@ -1,4 +1,5 @@
 import "server-only";
+import type { D1Database } from "./cf";
 import { getDb } from "./db";
 import { extractInviteToken } from "./format";
 import type {
@@ -79,22 +80,23 @@ function mapSubfamily(row: SubfamilyRow): StaffSubfamilyView {
   };
 }
 
-function findByToken(token: string): SubfamilyRow | undefined {
-  return getDb()
+async function findByToken(db: D1Database, token: string): Promise<SubfamilyRow | null> {
+  return db
     .prepare(`${SUBFAMILY_SELECT} WHERE s.invite_token = ?`)
-    .get(token) as SubfamilyRow | undefined;
+    .bind(token)
+    .first<SubfamilyRow>();
 }
 
-export function findGuestInvitation(token: string): GuestInvitationView | null {
+export async function findGuestInvitation(token: string): Promise<GuestInvitationView | null> {
   if (!token) return null;
-  const db = getDb();
-  const event = db
-    .prepare("SELECT id, name, starts_at, venue, address, maps_query FROM event LIMIT 1")
-    .get() as EventRow | undefined;
-  if (!event) return null;
-
-  const row = findByToken(token);
-  if (!row) return null;
+  const db = await getDb();
+  const [event, row] = await Promise.all([
+    db
+      .prepare("SELECT id, name, starts_at, venue, address, maps_query FROM event LIMIT 1")
+      .first<EventRow>(),
+    findByToken(db, token),
+  ]);
+  if (!event || !row) return null;
 
   const eventView: IntimateEvent = {
     id: event.id,
@@ -119,11 +121,11 @@ export function findGuestInvitation(token: string): GuestInvitationView | null {
  * Validate a scanned QR payload or manually entered code. The token is always
  * checked against the database — format alone never counts as valid (PRD §7).
  */
-export function validateInvitation(rawCode: string): ValidationResponse {
+export async function validateInvitation(rawCode: string): Promise<ValidationResponse> {
   const token = extractInviteToken(rawCode);
   if (!token) return { status: "not_found" };
 
-  const row = findByToken(token);
+  const row = await findByToken(await getDb(), token);
   if (!row) return { status: "not_found" };
 
   const subfamily = mapSubfamily(row);
@@ -132,18 +134,19 @@ export function validateInvitation(rawCode: string): ValidationResponse {
   return { status: "valid", subfamily };
 }
 
-export function searchSubfamilies(query: string): StaffSubfamilyView[] {
+export async function searchSubfamilies(query: string): Promise<StaffSubfamilyView[]> {
   const escaped = query.replace(/[\\%_]/g, (match) => `\\${match}`);
   const like = `%${escaped}%`;
-  const rows = getDb()
+  const result = await (await getDb())
     .prepare(
       `${SUBFAMILY_SELECT}
        WHERE s.display_name LIKE ? ESCAPE '\\' OR f.display_name LIKE ? ESCAPE '\\'
        ORDER BY f.display_name, s.display_name
        LIMIT 10`,
     )
-    .all(like, like) as SubfamilyRow[];
-  return rows.map(mapSubfamily);
+    .bind(like, like)
+    .all<SubfamilyRow>();
+  return (result.results ?? []).map(mapSubfamily);
 }
 
 export type CheckInOutcome =
@@ -162,90 +165,87 @@ type CheckInInput = {
 };
 
 /**
- * Atomic single-use check-in (PRD §7, §14.10). `BEGIN IMMEDIATE` serialises
- * writers and the guarded UPDATE (`WHERE check_in_at IS NULL`) guarantees only
- * one scan can ever succeed, even with concurrent requests.
+ * Single-use check-in (PRD §7, §14.10). D1 has no interactive transactions, so
+ * atomicity comes from the guarded UPDATE (`WHERE check_in_at IS NULL`): only one
+ * concurrent request can change the row; the rest re-read and report already_checked_in.
  */
-export function performCheckIn(input: CheckInInput): CheckInOutcome {
+export async function performCheckIn(input: CheckInInput): Promise<CheckInOutcome> {
   const token = extractInviteToken(input.rawToken);
   if (!token) return { ok: false, reason: "not_found" };
 
-  const db = getDb();
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    const row = findByToken(token);
-    if (!row) {
-      db.exec("ROLLBACK");
-      return { ok: false, reason: "not_found" };
-    }
+  const db = await getDb();
+  const row = await findByToken(db, token);
+  if (!row) return { ok: false, reason: "not_found" };
 
-    const subfamily = mapSubfamily(row);
-    if (subfamily.status !== "active") {
-      db.exec("ROLLBACK");
-      return { ok: false, reason: "inactive", subfamily };
-    }
-    if (subfamily.checkIn) {
-      db.exec("ROLLBACK");
-      return { ok: false, reason: "already_checked_in", subfamily };
-    }
-    if (input.peopleCount > subfamily.capacity && !input.overrideApprovedBy) {
-      db.exec("ROLLBACK");
-      return { ok: false, reason: "needs_override", subfamily };
-    }
+  const subfamily = mapSubfamily(row);
+  if (subfamily.status !== "active") return { ok: false, reason: "inactive", subfamily };
+  if (subfamily.checkIn) return { ok: false, reason: "already_checked_in", subfamily };
+  if (input.peopleCount > subfamily.capacity && !input.overrideApprovedBy) {
+    return { ok: false, reason: "needs_override", subfamily };
+  }
 
-    const checkedInAt = new Date().toISOString();
-    const note = input.note?.trim() ? input.note.trim() : null;
-    const update = db
-      .prepare(
-        `UPDATE subfamilies
-         SET check_in_at = ?, check_in_by = ?, people_count = ?, note = ?, override_approved_by = ?
-         WHERE id = ? AND check_in_at IS NULL`,
-      )
-      .run(
-        checkedInAt,
-        input.staffId,
-        input.peopleCount,
-        note,
-        input.overrideApprovedBy ?? null,
-        row.id,
-      );
+  const checkedInAt = new Date().toISOString();
+  const note = input.note?.trim() ? input.note.trim() : null;
+  const update = await db
+    .prepare(
+      `UPDATE subfamilies
+       SET check_in_at = ?, check_in_by = ?, people_count = ?, note = ?, override_approved_by = ?
+       WHERE id = ? AND check_in_at IS NULL`,
+    )
+    .bind(
+      checkedInAt,
+      input.staffId,
+      input.peopleCount,
+      note,
+      input.overrideApprovedBy ?? null,
+      row.id,
+    )
+    .run();
 
-    if (Number(update.changes) !== 1) {
-      db.exec("ROLLBACK");
-      const latest = findByToken(token);
-      if (!latest) return { ok: false, reason: "not_found" };
-      return { ok: false, reason: "already_checked_in", subfamily: mapSubfamily(latest) };
-    }
+  if (Number(update.meta.changes ?? 0) !== 1) {
+    const latest = await findByToken(db, token);
+    if (!latest) return { ok: false, reason: "not_found" };
+    return { ok: false, reason: "already_checked_in", subfamily: mapSubfamily(latest) };
+  }
 
-    db.prepare(
+  await db
+    .prepare(
       `INSERT INTO check_in_audit (subfamily_id, action, staff_id, people_count, note, created_at)
        VALUES (?, ?, ?, ?, ?, ?)`,
-    ).run(
+    )
+    .bind(
       row.id,
       input.peopleCount > subfamily.capacity ? "check_in_override" : "check_in",
       input.staffId,
       input.peopleCount,
       note,
       checkedInAt,
-    );
+    )
+    .run();
 
-    db.exec("COMMIT");
-
-    const updated = findByToken(token);
-    if (!updated) return { ok: false, reason: "not_found" };
-    return { ok: true, subfamily: mapSubfamily(updated) };
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
-  }
+  const updated = await findByToken(db, token);
+  if (!updated) return { ok: false, reason: "not_found" };
+  return { ok: true, subfamily: mapSubfamily(updated) };
 }
 
-export function getOverview(): PanitiaOverview {
-  const db = getDb();
-  const rows = db
-    .prepare(`${SUBFAMILY_SELECT} ORDER BY f.display_name, s.display_name`)
-    .all() as SubfamilyRow[];
-  const invitations = rows.map(mapSubfamily);
+export async function getOverview(): Promise<PanitiaOverview> {
+  const db = await getDb();
+  const [rowsResult, recentResult] = await Promise.all([
+    db.prepare(`${SUBFAMILY_SELECT} ORDER BY f.display_name, s.display_name`).all<SubfamilyRow>(),
+    db
+      .prepare(
+        `SELECT s.display_name, f.display_name AS family_name, s.check_in_at, s.check_in_by,
+                s.people_count, s.override_approved_by
+         FROM subfamilies s
+         JOIN families f ON f.id = s.family_id
+         WHERE s.check_in_at IS NOT NULL
+         ORDER BY s.check_in_at DESC
+         LIMIT 8`,
+      )
+      .all<RecentRow>(),
+  ]);
+
+  const invitations = (rowsResult.results ?? []).map(mapSubfamily);
 
   const summary = {
     subfamilies: invitations.length,
@@ -255,19 +255,7 @@ export function getOverview(): PanitiaOverview {
     remaining: invitations.filter((item) => !item.checkIn).length,
   };
 
-  const recentRows = db
-    .prepare(
-      `SELECT s.display_name, f.display_name AS family_name, s.check_in_at, s.check_in_by,
-              s.people_count, s.override_approved_by
-       FROM subfamilies s
-       JOIN families f ON f.id = s.family_id
-       WHERE s.check_in_at IS NOT NULL
-       ORDER BY s.check_in_at DESC
-       LIMIT 8`,
-    )
-    .all() as RecentRow[];
-
-  const recent: RecentCheckIn[] = recentRows.map((row) => ({
+  const recent: RecentCheckIn[] = (recentResult.results ?? []).map((row) => ({
     displayName: row.display_name,
     familyName: row.family_name,
     at: row.check_in_at,

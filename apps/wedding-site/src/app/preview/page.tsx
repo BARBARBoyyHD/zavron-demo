@@ -14,8 +14,6 @@ export const metadata: Metadata = {
 };
 
 // QR placeholder encodes the request origin, so the page renders per request.
-export const instant = false;
-
 export default async function PreviewPage() {
   await connection();
   const baseUrl = await getAppBaseUrl();

@@ -7,15 +7,24 @@ Next.js 16 app with two parts:
    (`/undangan/[token]`, `/panitia`). Product requirements:
    [`docs/spec/wedding-site/001-PRD.md`](../../docs/spec/wedding-site/001-PRD.md).
 
-## Run
+## Run (local)
 
 ```bash
-cp .env.example .env.local   # fill PANITIA_PIN, KOORDINATOR_PIN, PANITIA_SESSION_SECRET
+cp .env.example .env.local      # fill PANITIA_PIN, KOORDINATOR_PIN, PANITIA_SESSION_SECRET
+cp .dev.vars.example .dev.vars  # same values, for the Cloudflare runtime (wrangler / preview)
 npm install
-npm run dev                  # http://localhost:3000
+npm run dev                     # http://localhost:3000
 ```
 
-Env vars:
+The database is **Cloudflare D1** (SQLite) bound as `DB` in `wrangler.jsonc`
+(`src/lib/intimate/cf.ts` reads bindings via `getCloudflareContext`). Locally, `next dev`
+and `wrangler dev` use a local D1 file under `.wrangler/state/v3/d1` — no Cloudflare
+account needed. Tables + the demo seed (`src/data/intimate-seed.ts`) are bootstrapped
+idempotently on the first request (`src/lib/intimate/db.ts`); `npm run db:reset` wipes the
+local D1 state so the next request recreates it. Secrets come from Cloudflare bindings
+(`.dev.vars` / Worker secrets) with `.env.local` fallback for plain `next dev`.
+
+Env vars / secrets:
 
 | Var | Purpose |
 |---|---|
@@ -23,11 +32,27 @@ Env vars:
 | `KOORDINATOR_PIN` | Coordinator PIN required to override capacity. |
 | `PANITIA_SESSION_SECRET` | HMAC key for session tokens (32+ random chars). |
 | `APP_URL` (optional) | Absolute origin placed in QR codes; defaults to the request host. |
-| `INTIMATE_DB_PATH` (optional) | SQLite file path; defaults to `./data/intimate.db`. |
 
-The SQLite database (`data/intimate.db`) is created and seeded on first request.
-`npm run db:reset` deletes it so the next request re-seeds from
-`src/data/intimate-seed.ts`.
+## Deploy to Cloudflare Workers + D1
+
+1. Push this repo to GitHub and connect it in Cloudflare Workers Builds — the Worker name
+   is `irpan-dan-fira` (already set in `wrangler.jsonc`).
+2. Create the D1 database: Dashboard → Storage & Databases → D1 → Create, name
+   `irpan-dan-fira-db` (or `npx wrangler d1 create irpan-dan-fira-db`), then paste the
+   returned `database_id` into `apps/wedding-site/wrangler.jsonc` (replace the all-zero
+   placeholder).
+3. Worker → Settings → Variables and Secrets: add `PANITIA_PIN`, `KOORDINATOR_PIN`,
+   `PANITIA_SESSION_SECRET` as secrets (optional plain var `APP_URL=https://<worker>.workers.dev`).
+4. Worker → Settings → Build: **Build command** `npm run cf:build`, **Deploy command**
+   `npx wrangler deploy` (wrangler detects OpenNext and runs `opennextjs-cloudflare deploy`).
+5. Deploy. Tables + seed are created on the first request; an explicit schema is in
+   `migrations/0001_init.sql` (`npm run cf:d1:init` applies it to remote D1).
+
+Local Worker check: `npm run cf:build && npm run cf:preview` (runs workerd on port 8787
+with local D1, needs `.dev.vars`).
+
+Do **not** run the Cloudflare "migrate" step by hand: the repo already ships
+`wrangler.jsonc` (name, D1 binding, assets), `open-next.config.ts` and `public/_headers`.
 
 ## Routes
 
@@ -51,10 +76,15 @@ inactive path can be tested.
 
 | Script | Description |
 |---|---|
-| `npm run dev` | Next dev server. |
-| `npm run build` / `npm run start` | Production build / serve. |
+| `npm run dev` | Next dev server (local D1 via OpenNext dev bindings). |
+| `npm run build` / `npm run start` | Production build / serve (Node). |
 | `npm run lint` | ESLint. |
-| `npm run db:reset` | Remove the SQLite DB file (re-seeded on next request). |
+| `npm run db:reset` | Wipe local D1 state (`.wrangler/state/v3/d1`) — re-seeded on next request. |
+| `npm run cf:build` | OpenNext Cloudflare build → `.open-next/`. |
+| `npm run cf:preview` | Run the built Worker locally (workerd + local D1). |
+| `npm run cf:deploy` | Build + deploy to Cloudflare Workers. |
+| `npm run cf:d1:create` | Create the remote D1 database (`wrangler d1 create irpan-dan-fira-db`). |
+| `npm run cf:d1:init` | Apply `migrations/0001_init.sql` to the remote D1. |
 
 ## Verify
 
@@ -77,8 +107,13 @@ Notes:
   stays silent.
 - The QR opens in a `QrButton` popup ("Buka QR" button in the greeting card + fixed pill
   bottom-left), portalled to `<body>` with the active theme copied onto the overlay.
-- `data-inv-theme` on a wrapper element selects the floral palette; everything floral and
-  every button in the invitation reads the CSS variables from `src/app/globals.css`.
+- D1 adapter details: `src/lib/intimate/db.ts` (binding via `getCloudflareContext({ async: true })`,
+  idempotent `CREATE TABLE IF NOT EXISTS` + `INSERT OR IGNORE` seed, `phone` column migration),
+  `repository.ts` (async D1 queries; single-use check-in atomic via guarded
+  `UPDATE … WHERE check_in_at IS NULL` + `meta.changes`), `auth.ts` (env via bindings with
+  `.env.local` fallback), `guests.ts` (bulk import in one `db.batch()`). Cache Components /
+  partial prefetching are disabled in `next.config.ts` because OpenNext on Workers hangs on
+  dynamic routes with them enabled (#1464/#1518).
 - Floral components must stay filter-free (no `feTurbulence`/blur) — filters made raster
   time seconds per frame in testing.
 - Excel (`exceljs`): template columns are Nama Rombongan | Keluarga / Grup | Kapasitas |

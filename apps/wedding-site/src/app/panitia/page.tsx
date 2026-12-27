@@ -12,17 +12,16 @@ export const metadata: Metadata = {
 };
 
 // Per-request auth + attendance data — blocking render is intentional (PRD §10).
-export const instant = false;
-
 export default async function PanitiaPage() {
   await connection();
   const cookieStore = await cookies();
-  const session = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
+  const session = await verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
+  const overview = session ? await getOverview() : null;
 
   return (
     <main className="min-h-dvh bg-[#f1ede6] px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-      {session ? (
-        <PanitiaConsole staffId={session.staffId} initialOverview={getOverview()} />
+      {session && overview ? (
+        <PanitiaConsole staffId={session.staffId} initialOverview={overview} />
       ) : (
         <PanitiaLogin />
       )}

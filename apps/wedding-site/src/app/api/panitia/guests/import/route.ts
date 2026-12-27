@@ -12,7 +12,7 @@ function isZipHeader(bytes: Buffer): boolean {
 }
 
 export async function POST(request: NextRequest) {
-  if (!readSession(request)) return jsonError(401, "unauthorized");
+  if (!(await readSession(request))) return jsonError(401, "unauthorized");
 
   const limit = rateLimit(`guests-import:${clientIp(request)}`, 10, 60_000);
   if (!limit.allowed) {
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   const parsed = await parseGuestWorkbook(bytes);
   if (!parsed.ok) return jsonError(400, "invalid_workbook", { message: parsed.error });
 
-  const summary = importGuests(parsed.rows);
+  const summary = await importGuests(parsed.rows);
   return NextResponse.json({
     added: summary.added,
     skipped: summary.skipped,

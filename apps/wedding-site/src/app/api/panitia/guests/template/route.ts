@@ -6,7 +6,7 @@ import { jsonError } from "@/lib/intimate/http";
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 export async function GET(request: NextRequest) {
-  if (!readSession(request)) return jsonError(401, "unauthorized");
+  if (!(await readSession(request))) return jsonError(401, "unauthorized");
 
   const buffer = await buildGuestTemplate();
   return new NextResponse(new Uint8Array(buffer), {

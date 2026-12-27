@@ -5,14 +5,14 @@ import { performCheckIn, validateInvitation } from "@/lib/intimate/repository";
 import { checkInSchema } from "@/lib/intimate/schemas";
 
 export async function POST(request: NextRequest) {
-  const session = readSession(request);
+  const session = await readSession(request);
   if (!session) return jsonError(401, "unauthorized");
 
   const parsed = checkInSchema.safeParse(await readJsonBody(request));
   if (!parsed.success) return jsonError(400, "invalid_request");
   const { token, peopleCount, note, reason, overridePin } = parsed.data;
 
-  const current = validateInvitation(token);
+  const current = await validateInvitation(token);
   if (current.status === "not_found" || !current.subfamily) {
     return jsonError(404, "not_found");
   }
@@ -27,13 +27,13 @@ export async function POST(request: NextRequest) {
   let storedNote = note?.trim() || undefined;
   if (peopleCount > current.subfamily.capacity) {
     if (!overridePin?.trim()) return jsonError(403, "override_required");
-    if (!verifyPin("koordinator", overridePin.trim())) return jsonError(403, "override_denied");
+    if (!(await verifyPin("koordinator", overridePin.trim()))) return jsonError(403, "override_denied");
     if (!reason || reason.trim().length < 3) return jsonError(400, "override_reason_required");
     overrideApprovedBy = "koordinator";
     storedNote = [note?.trim(), reason.trim()].filter(Boolean).join(" — ");
   }
 
-  const outcome = performCheckIn({
+  const outcome = await performCheckIn({
     rawToken: token,
     peopleCount,
     staffId: session.staffId,

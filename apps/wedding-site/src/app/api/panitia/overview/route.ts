@@ -4,6 +4,6 @@ import { jsonError } from "@/lib/intimate/http";
 import { getOverview } from "@/lib/intimate/repository";
 
 export async function POST(request: NextRequest) {
-  if (!readSession(request)) return jsonError(401, "unauthorized");
-  return NextResponse.json(getOverview());
+  if (!(await readSession(request))) return jsonError(401, "unauthorized");
+  return NextResponse.json(await getOverview());
 }

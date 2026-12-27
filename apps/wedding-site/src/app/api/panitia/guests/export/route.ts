@@ -7,9 +7,9 @@ import { jsonError } from "@/lib/intimate/http";
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 export async function GET(request: NextRequest) {
-  if (!readSession(request)) return jsonError(401, "unauthorized");
+  if (!(await readSession(request))) return jsonError(401, "unauthorized");
 
-  const rows = listGuestsForExport();
+  const rows = await listGuestsForExport();
   const buffer = await buildGuestExport(rows);
   const stamp = new Date().toISOString().slice(0, 10);
 

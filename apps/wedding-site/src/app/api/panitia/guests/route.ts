@@ -6,7 +6,7 @@ import { rateLimit } from "@/lib/intimate/rate-limit";
 import { createGuestSchema } from "@/lib/intimate/schemas";
 
 export async function POST(request: NextRequest) {
-  if (!readSession(request)) return jsonError(401, "unauthorized");
+  if (!(await readSession(request))) return jsonError(401, "unauthorized");
 
   const limit = rateLimit(`guests-write:${clientIp(request)}`, 30, 60_000);
   if (!limit.allowed) {
@@ -30,6 +30,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const subfamily = createGuest(parsed.data);
+  const subfamily = await createGuest(parsed.data);
   return NextResponse.json({ subfamily }, { status: 201 });
 }

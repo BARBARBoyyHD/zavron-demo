@@ -26,8 +26,6 @@ export const metadata: Metadata = {
 };
 
 // Token validation + per-guest QR must render per request, never be prerendered.
-export const instant = false;
-
 function InactiveNotice({ displayName }: { displayName: string }) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#efeae5] px-4 py-10 sm:px-6">
@@ -65,7 +63,7 @@ export default async function GuestInvitationPage({
   await connection();
   const { token } = await params;
 
-  const invitation = findGuestInvitation(token);
+  const invitation = await findGuestInvitation(token);
   if (!invitation) notFound();
 
   if (invitation.status !== "active") {

@@ -1,0 +1,7 @@
+# Local-only secrets for `next dev` (OpenNext bindings) and `wrangler dev` / cf:preview.
+# Copy to .dev.vars and fill real values. Never commit this file.
+PANITIA_PIN=
+KOORDINATOR_PIN=
+PANITIA_SESSION_SECRET=
+# Optional absolute origin used inside QR codes (defaults to request host)
+# APP_URL=http://localhost:3111

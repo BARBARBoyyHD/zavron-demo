@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { readEnv } from "./cf";
 import { getDb } from "./db";
 
 export const SESSION_COOKIE = "panitia_session";
@@ -14,10 +15,14 @@ export type PanitiaSession = {
   exp: number;
 };
 
-function requireEnv(name: string): string {
-  const value = process.env[name]?.trim();
+async function requireEnv(
+  name: "PANITIA_PIN" | "KOORDINATOR_PIN" | "PANITIA_SESSION_SECRET",
+): Promise<string> {
+  const value = await readEnv(name);
   if (!value) {
-    throw new Error(`${name} is not configured. Copy .env.example to .env.local and fill it in.`);
+    throw new Error(
+      `${name} is not configured. Set it in .dev.vars (wrangler) or .env.local (next dev).`,
+    );
   }
   return value;
 }
@@ -31,46 +36,59 @@ function constantTimeEqual(a: string, b: string): boolean {
   return timingSafeEqual(digest(a), digest(b));
 }
 
-export function verifyPin(kind: "panitia" | "koordinator", pin: string): boolean {
-  const expected = requireEnv(kind === "panitia" ? "PANITIA_PIN" : "KOORDINATOR_PIN");
+export async function verifyPin(kind: "panitia" | "koordinator", pin: string): Promise<boolean> {
+  const expected = await requireEnv(kind === "panitia" ? "PANITIA_PIN" : "KOORDINATOR_PIN");
   return constantTimeEqual(pin, expected);
 }
 
-function sign(body: string): string {
-  return createHmac("sha256", requireEnv("PANITIA_SESSION_SECRET")).update(body).digest("base64url");
+async function sign(body: string): Promise<string> {
+  const secret = await requireEnv("PANITIA_SESSION_SECRET");
+  return createHmac("sha256", secret).update(body).digest("base64url");
 }
 
-export function createSessionToken(staffId: string): string {
+function sha256Hex(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+export async function createSessionToken(staffId: string): Promise<string> {
   const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
   const payload: PanitiaSession = { staffId, exp };
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const token = `${body}.${sign(body)}`;
+  const token = `${body}.${await sign(body)}`;
 
   // Server-side session registry so logout can actually revoke the token.
-  const db = getDb();
-  db.prepare("DELETE FROM panitia_sessions WHERE expires_at <= ?").run(Math.floor(Date.now() / 1000));
-  db.prepare(
-    "INSERT INTO panitia_sessions (token_hash, staff_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
-  ).run(createHash("sha256").update(token).digest("hex"), staffId, exp, new Date().toISOString());
+  const db = await getDb();
+  const nowSec = Math.floor(Date.now() / 1000);
+  await db.prepare("DELETE FROM panitia_sessions WHERE expires_at <= ?").bind(nowSec).run();
+  await db
+    .prepare(
+      "INSERT INTO panitia_sessions (token_hash, staff_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
+    )
+    .bind(sha256Hex(token), staffId, exp, new Date().toISOString())
+    .run();
   return token;
 }
 
-export function verifySessionToken(token: string | undefined): PanitiaSession | null {
+export async function verifySessionToken(token: string | undefined): Promise<PanitiaSession | null> {
   if (!token) return null;
   const [body, signature] = token.split(".");
   if (!body || !signature) return null;
-  if (!constantTimeEqual(signature, sign(body))) return null;
 
   try {
-    const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as Partial<PanitiaSession>;
-    if (typeof parsed.staffId !== "string" || typeof parsed.exp !== "number") return null;
-    if (parsed.exp <= Math.floor(Date.now() / 1000)) return null;
+    if (!constantTimeEqual(signature, await sign(body))) return null;
 
-    const tokenHash = createHash("sha256").update(token).digest("hex");
-    const stored = getDb()
+    const parsed = JSON.parse(
+      Buffer.from(body, "base64url").toString("utf8"),
+    ) as Partial<PanitiaSession>;
+    if (typeof parsed.staffId !== "string" || typeof parsed.exp !== "number") return null;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (parsed.exp <= nowSec) return null;
+
+    const stored = await (await getDb())
       .prepare("SELECT staff_id, expires_at FROM panitia_sessions WHERE token_hash = ?")
-      .get(tokenHash) as { staff_id: string; expires_at: number } | undefined;
-    if (!stored || stored.expires_at <= Math.floor(Date.now() / 1000)) return null;
+      .bind(sha256Hex(token))
+      .first<{ staff_id: string; expires_at: number }>();
+    if (!stored || stored.expires_at <= nowSec) return null;
 
     return { staffId: stored.staff_id, exp: stored.expires_at };
   } catch {
@@ -78,13 +96,15 @@ export function verifySessionToken(token: string | undefined): PanitiaSession | 
   }
 }
 
-export function revokeSessionToken(token: string | undefined): void {
+export async function revokeSessionToken(token: string | undefined): Promise<void> {
   if (!token) return;
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-  getDb().prepare("DELETE FROM panitia_sessions WHERE token_hash = ?").run(tokenHash);
+  await (await getDb())
+    .prepare("DELETE FROM panitia_sessions WHERE token_hash = ?")
+    .bind(sha256Hex(token))
+    .run();
 }
 
-export function readSession(request: NextRequest): PanitiaSession | null {
+export async function readSession(request: NextRequest): Promise<PanitiaSession | null> {
   return verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
 }
 
