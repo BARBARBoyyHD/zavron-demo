@@ -24,6 +24,7 @@ export function SectionPhoto({
         src={photo.src}
         alt={photo.alt}
         fill
+        loading="eager"
         sizes={sizes}
         className="object-cover"
         style={photo.position ? { objectPosition: photo.position } : undefined}

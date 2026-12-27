@@ -347,6 +347,28 @@ cached across tokens.
 - `package.json`: `cf:deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`,
   `cf:d1:create` targets `wedding-site`.
 
+## Music fix, loading screen, favicon (deployed)
+
+- **Prod music bug**: Cloudflare Workers Assets ignore `Range` (curl `-r 0-1023` → 200 full
+  body, no `Content-Range`), so `BackgroundMusic`'s `currentTime = 10` seek on every readiness
+  event reset the load in a loop (`paused:false`, `t:0`, `seekable:[0,0]`). Verified no-Range
+  progressive mp3 plays fine from 0 (python http.server test: t advanced 2.83s in 3s).
+- **Fix**: trimmed original from 0:10 with ffmpeg (`irpan-syafira-music.mp3`, 4:04, 5.86 MB,
+  192 kbps), removed the old file, `<audio loop preload="auto" playsInline>`, no seeking; tries
+  autoplay on mount + on `inv-open` (loading reveal) and falls back to first pointer/click/touch/
+  key gesture; pill toggle unchanged.
+- **Loading screen**: new `LoadingScreen` overlay (SSR) with "Irpan & Syafira" + progress bar
+  waits for all `<img>` complete + fonts, then auto-reveals (no click), scroll locked meanwhile;
+  mounted on `/undangan/[token]` and `/preview`. `SectionPhoto` images set `loading="eager"`.
+- **Hero photos → WebP** (`hero.ts`): 4 files now 249/205/99/99 KB (was 2.2–3.1 MB each) since the
+  Workers image optimizer passes originals through.
+- **Favicon → Zavron**: `favicon.ico` (3 sizes), `icon.svg`, `apple-icon.png` from the slab mark
+  (ink #0d0d0d / paper #f4f4f1); live HTML emits all three links, all 200.
+- **ESLint**: ignores `.open-next/**`, `.wrangler/**` (lint had hung crawling bundles; now 12 s).
+- **Deployed** (version `36e223c8`, `wrangler deploy`): live test with throttled network showed
+  SSR loading splash → auto reveal at 3.6 s → trusted click on cover CTA → audio `t: 1.53 → 4.08`,
+  `paused:false`, pill "Musik nyala"; `/favicon.ico`/`/icon.svg`/`/apple-icon.png` 200, old mp3 404.
+
 ## Verification (lanjutan)
 - HTTP acceptance script (46 checks, scratch `verify-intimate.mjs`): unauthenticated 401s,
   wrong PIN, login, overview shape, token validation (raw + URL + unknown + malformed +

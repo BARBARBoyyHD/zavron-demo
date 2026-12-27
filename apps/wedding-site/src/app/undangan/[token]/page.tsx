@@ -12,6 +12,7 @@ import { Countdown } from "@/components/invitation/countdown";
 import { Closing } from "@/components/invitation/closing";
 import { FloralDefs } from "@/components/floral/floral-defs";
 import { BackgroundMusic } from "@/components/invitation/background-music";
+import { LoadingScreen } from "@/components/invitation/loading-screen";
 import { Prewedding } from "@/components/invitation/prewedding";
 import { DEMO_INVITATION } from "@/data/invitation";
 import { HERO_COVER } from "@/data/hero";
@@ -85,6 +86,7 @@ export default async function GuestInvitationPage({
         className="inv-screen relative mx-auto w-full max-w-[430px] overflow-hidden bg-[color:var(--inv-bg)] sm:rounded-[36px] sm:shadow-[0_36px_70px_-30px_rgba(46,28,16,0.45)]"
       >
         <FloralDefs />
+        <LoadingScreen names={coupleNames} />
         <BackgroundMusic />
         <Cover
           invitation={content}

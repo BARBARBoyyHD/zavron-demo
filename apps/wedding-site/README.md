@@ -110,6 +110,20 @@ Notes:
   stays silent.
 - The QR opens in a `QrButton` popup ("Buka QR" button in the greeting card + fixed pill
   bottom-left), portalled to `<body>` with the active theme copied onto the overlay.
+- Music: `public/asset/sound/irpan-syafira-music.mp3` is trimmed from 0:10 (0:00 of the file =
+  0:10 of the original). Cloudflare Workers static assets do not answer Range requests, so
+  `currentTime = 10` on the deployed site restarted the download on every readiness event and
+  playback stalled at 0 — the 0:10 start is now baked into the file and `<audio loop>` plays
+  progressively (no seek). `BackgroundMusic` tries autoplay at mount and again on `inv-open`
+  (fired by the loading screen when it reveals), falling back to the first tap/keypress.
+- Loading screen: `LoadingScreen` (SSR'd overlay, names "Irpan & Syafira" + progress bar) waits
+  until every `<img>` is complete (`SectionPhoto` now `loading="eager"`) and `document.fonts.ready`,
+  then fades out on its own — no button tap; scroll is locked while it covers the page.
+- Hero photos: `src/data/hero.ts` points at `.webp` copies (249/205/99/99 KB vs 2–3 MB PNGs; the
+  Next image optimizer on Workers passes originals through, so eager preloading needs small files).
+- Favicon: Zavron identity — `src/app/favicon.ico` (16/32/48), `src/app/icon.svg`,
+  `src/app/apple-icon.png` generated from the `brands/zavron` slab mark (ink #0d0d0d, paper #f4f4f1).
+- ESLint: `.open-next/**` + `.wrangler/**` added to `globalIgnores` (lint hung crawling bundles).
 - D1 adapter details: `src/lib/intimate/db.ts` (binding via `getCloudflareContext({ async: true })`,
   idempotent `CREATE TABLE IF NOT EXISTS` + `INSERT OR IGNORE` seed, `phone` column migration),
   `repository.ts` (async D1 queries; single-use check-in atomic via guarded

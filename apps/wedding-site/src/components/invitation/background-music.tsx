@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const MUSIC_SRC = encodeURI(
-  "/asset/sound/Beautiful In White (Saxophone Cover by Dori Wirawan).mp3",
-);
-const START_AT_SECONDS = 10;
+// Trimmed from 0:10 of "Beautiful In White (Saxophone Cover by Dori Wirawan)".
+// Cloudflare Workers static assets do not answer Range requests, so seeking on the
+// deployed site restarts the download and stalls playback — baking the 0:10 start
+// into the file keeps playback progressive (no seek) both locally and in production.
+const MUSIC_SRC = "/asset/sound/irpan-syafira-music.mp3";
 
 /**
- * Background track for the full preview. Browsers refuse audio before a user
- * gesture, so it tries to start at 0:10 immediately and, if blocked, starts on
- * the first tap/keypress anywhere — the pill button always toggles playback.
+ * Background track for the invitation. Browsers refuse audio before a user
+ * gesture, so it tries to start immediately and, if blocked, starts on the first
+ * tap/keypress — the loading screen's "Buka Undangan" button and any tap after it,
+ * plus the pill button which always toggles playback.
  */
 export function BackgroundMusic() {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -21,62 +23,50 @@ export function BackgroundMusic() {
     if (!audio) return;
     audio.volume = 0.55;
 
-    const seekStart = () => {
-      if (audio.currentTime < START_AT_SECONDS) {
-        try {
-          audio.currentTime = START_AT_SECONDS;
-        } catch {
-          // Metadata not ready yet — loadedmetadata will call this again.
-        }
-      }
-    };
-
     const begin = () => {
-      seekStart();
       if (audio.paused) {
         void audio.play().catch(() => {
-          // Autoplay blocked — the first pointer/key gesture or the pill button retries.
+          // Autoplay blocked — the next gesture or the pill button retries.
         });
       }
     };
 
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
-    const onEnded = () => {
-      // Restart from 0:10 so the loop never jumps back to the intro.
-      audio.currentTime = START_AT_SECONDS;
-      void audio.play().catch(() => {
-        // Ignore — user can resume with the button.
-      });
-    };
     // Any tap/key starts playback, except the pill button itself — its own
-    // click handler decides play vs pause (otherwise the gesture would start
-    // playback and the toggle would immediately pause it again).
+    // click handler decides play vs pause. Taps on the loading splash are ignored
+    // until it is fading out, so the music starts with the first gesture on the
+    // invitation itself (e.g. the cover's "Buka Undangan" button).
     const onGesture = (event: Event) => {
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest("[data-music-toggle]")) return;
+      if (document.querySelector("[data-loading-screen]:not([data-loading-open])")) return;
       begin();
     };
 
-    // Browsers resolve seeking at different readiness stages (loadedmetadata alone can
-    // be too early and clamp currentTime back to 0), so seek+try again until canplay.
-    const readinessEvents = ["loadedmetadata", "loadeddata", "canplay", "durationchange"] as const;
-    for (const name of readinessEvents) audio.addEventListener(name, begin);
     audio.addEventListener("play", onPlay);
     audio.addEventListener("pause", onPause);
-    audio.addEventListener("ended", onEnded);
+    // LoadingScreen fires this the moment the invitation is revealed — start the
+    // track right then (allowed when the browser permits autoplay; if it blocks,
+    // the first tap/keypress below retries).
+    const onInvOpen = () => begin();
     window.addEventListener("pointerdown", onGesture, { passive: true });
+    window.addEventListener("touchstart", onGesture, { passive: true });
+    window.addEventListener("click", onGesture);
     window.addEventListener("keydown", onGesture);
+    window.addEventListener("inv-open", onInvOpen);
 
-    if (audio.readyState >= 1) begin();
+    // Try right away; if the browser blocks it the reveal event or first gesture starts it.
+    begin();
 
     return () => {
-      for (const name of readinessEvents) audio.removeEventListener(name, begin);
       audio.removeEventListener("play", onPlay);
       audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("ended", onEnded);
       window.removeEventListener("pointerdown", onGesture);
+      window.removeEventListener("touchstart", onGesture);
+      window.removeEventListener("click", onGesture);
       window.removeEventListener("keydown", onGesture);
+      window.removeEventListener("inv-open", onInvOpen);
       audio.pause();
     };
   }, []);
@@ -85,7 +75,6 @@ export function BackgroundMusic() {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
-      if (audio.currentTime < START_AT_SECONDS) audio.currentTime = START_AT_SECONDS;
       void audio.play().catch(() => {
         // Playback still blocked — nothing else to do without a gesture.
       });
@@ -96,7 +85,7 @@ export function BackgroundMusic() {
 
   return (
     <>
-      <audio ref={audioRef} src={MUSIC_SRC} preload="auto" />
+      <audio ref={audioRef} src={MUSIC_SRC} preload="auto" loop playsInline />
       <button
         type="button"
         data-music-toggle

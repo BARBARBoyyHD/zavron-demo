@@ -9,6 +9,7 @@ import { Couple } from "./couple";
 import { Cover } from "./cover";
 import { BackgroundMusic } from "./background-music";
 import { Events } from "./events";
+import { LoadingScreen } from "./loading-screen";
 import { GuestPass } from "./guest-pass";
 import { Opening } from "./opening";
 import { Prewedding } from "./prewedding";
@@ -44,6 +45,7 @@ export function FullPreview({ invitation, guest, qrDataUrl, themes }: FullPrevie
   return (
     <div data-inv-theme={themeId} className="min-h-dvh scroll-smooth bg-[#efeae5] pb-16">
       <FloralDefs />
+      <LoadingScreen names={coupleNames} />
       <BackgroundMusic />
 
       <header className="sticky top-0 z-50 border-b border-[#ddd5c9] bg-[#f8f5ef]">
