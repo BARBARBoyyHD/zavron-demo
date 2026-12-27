@@ -37,14 +37,17 @@ Env vars / secrets:
 
 1. Push this repo to GitHub and connect it in Cloudflare Workers Builds — the Worker name
    is `irpan-dan-fira` (already set in `wrangler.jsonc`).
-2. Create the D1 database: Dashboard → Storage & Databases → D1 → Create, name
-   `irpan-dan-fira-db` (or `npx wrangler d1 create irpan-dan-fira-db`), then paste the
-   returned `database_id` into `apps/wedding-site/wrangler.jsonc` (replace the all-zero
-   placeholder).
+2. D1 database `wedding-site` (id `8c926db1-722d-4a79-93e6-2a9a4b77a36d`) is already
+   bound in `apps/wedding-site/wrangler.jsonc` as `DB`; local OAuth (`wrangler whoami`)
+   can manage it and the worker `irpan-dan-fira` directly. Live:
+   https://irpan-dan-fira.muhammadnahrulhayat98.workers.dev
 3. Worker → Settings → Variables and Secrets: add `PANITIA_PIN`, `KOORDINATOR_PIN`,
    `PANITIA_SESSION_SECRET` as secrets (optional plain var `APP_URL=https://<worker>.workers.dev`).
-4. Worker → Settings → Build: **Build command** `npm run cf:build`, **Deploy command**
-   `npx wrangler deploy` (wrangler detects OpenNext and runs `opennextjs-cloudflare deploy`).
+4. Worker → Settings → Build: **Build command** `npm run cf:build` (must not be empty/None —
+   otherwise deploy fails with "Could not find compiled Open Next config"), **Deploy command**
+   `npx wrangler deploy` — or make Deploy command `npm run cf:deploy` (builds then deploys).
+   Secrets `PANITIA_PIN`, `KOORDINATOR_PIN`, `PANITIA_SESSION_SECRET` are already set on
+   worker `irpan-dan-fira` via `wrangler secret put`.
 5. Deploy. Tables + seed are created on the first request; an explicit schema is in
    `migrations/0001_init.sql` (`npm run cf:d1:init` applies it to remote D1).
 
@@ -83,7 +86,7 @@ inactive path can be tested.
 | `npm run cf:build` | OpenNext Cloudflare build → `.open-next/`. |
 | `npm run cf:preview` | Run the built Worker locally (workerd + local D1). |
 | `npm run cf:deploy` | Build + deploy to Cloudflare Workers. |
-| `npm run cf:d1:create` | Create the remote D1 database (`wrangler d1 create irpan-dan-fira-db`). |
+| `npm run cf:d1:create` | Create the remote D1 database (`wrangler d1 create wedding-site`). |
 | `npm run cf:d1:init` | Apply `migrations/0001_init.sql` to the remote D1. |
 
 ## Verify

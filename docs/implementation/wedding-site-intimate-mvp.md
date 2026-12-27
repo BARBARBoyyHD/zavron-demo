@@ -308,7 +308,7 @@ cached across tokens.
 - **Config**: `wrangler.jsonc` (name `irpan-dan-fira` to match the existing CF Worker,
   `main: .open-next/worker.js`, `compatibility_date 2026-12-17`, flags `nodejs_compat` +
   `global_fetch_strictly_public`, `assets` → `ASSETS`, `d1_databases` binding `DB` →
-  `irpan-dan-fira-db` with placeholder id, observability), `open-next.config.ts`
+  `wedding-site` (id `8c926db1-722d-4a79-93e6-2a9a4b77a36d`) with placeholder id, observability), `open-next.config.ts`
   (`defineCloudflareConfig({})`, no R2/DO cache needed), `public/_headers` (immutable
   `/_next/static/*`, 1 day `/asset/*`), `migrations/0001_init.sql`, `.dev.vars.example`
   (real `.dev.vars` gitignored), `next.config.ts` calls `initOpenNextCloudflareForDev()`
@@ -326,6 +326,26 @@ cached across tokens.
   token 404, D1 auto-seeded (9 subfamilies), and the full E2E flow incl. exceljs
   (template 10 441 B, export 7 436 B, both `PK` zip) on workerd. Local D1 sqlite lives in
   `.wrangler/state/v3/d1`.
+
+## Deployed — irpan-dan-fira (Cloudflare Workers)
+
+- Worker `irpan-dan-fira` live at https://irpan-dan-fira.muhammadnahrulhayat98.workers.dev
+  (account `f6b8b0271b2030c90f397b5360052984`; local `wrangler` OAuth login works).
+- D1 `wedding-site` (`8c926db1-722d-4a79-93e6-2a9a4b77a36d`) bound as `DB`; schema applied
+  with `migrations/0001_init.sql`, seed auto-created 9 subfamilies / 3 families / 1 event.
+- Worker secrets uploaded from local `.dev.vars`: `PANITIA_PIN`, `KOORDINATOR_PIN`,
+  `PANITIA_SESSION_SECRET` (verified via `wrangler secret list`).
+- Deployed from local machine (`npm run cf:build` + `wrangler deploy`), 7 new assets,
+  total upload 7 418 KiB, worker startup 151 ms.
+- Live smoke test passed: `/` 200, `/preview` 200, `/panitia` 200, unknown token 404,
+  guest page shows name/greeting/music, login with PANITIA_PIN works, overview 9,
+  validate → `valid` → check-in `checked_in` → duplicate 409 `already_checked_in`,
+  template download 10 441 B, export 7 219 B, logout 200.
+- CF dashboard "Build command" was empty/None — second build failed with "Could not find
+  compiled Open Next config". Set Build command to `npm run cf:build` (or Deploy command
+  to `npm run cf:deploy`).
+- `package.json`: `cf:deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`,
+  `cf:d1:create` targets `wedding-site`.
 
 ## Verification (lanjutan)
 - HTTP acceptance script (46 checks, scratch `verify-intimate.mjs`): unauthenticated 401s,

@@ -11,8 +11,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "irpan-dan-fira-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "wedding-site",
+      "database_id": "8c926db1-722d-4a79-93e6-2a9a4b77a36d",
       "migrations_dir": "migrations"
     }
   ],
