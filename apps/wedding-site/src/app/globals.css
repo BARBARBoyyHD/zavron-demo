@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-script: var(--font-great-vibes), "Snell Roundhand", "Brush Script MT", cursive;
+  --font-arabic: var(--font-amiri), "Times New Roman", serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #efece5;
+  color: #2a2520;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Invitation palettes. Every floral SVG and section reads these variables, so
+ * one data attribute re-skins the whole invitation — nothing is hardcoded
+ * per component. The cover hero is a full-bleed photo with fixed light text,
+ * so palettes only style the paper sections below it.
+ */
+[data-inv-theme="rose"] {
+  --inv-bg: #fdf5f2;
+  --inv-panel: #fffaf8;
+  --inv-ink: #46232a;
+  --inv-ink-soft: #7d5a61;
+  --inv-script: #9e1b33;
+  --inv-accent: #a32038;
+  --inv-on-accent: #fffaf8;
+  --inv-line: rgba(163, 32, 56, 0.5);
+  --floral-1: #8c1530;
+  --floral-2: #bf3b58;
+  --floral-3: #eba4b2;
+  --floral-4: #fbdde2;
+  --leaf-1: #4d6947;
+  --leaf-2: #7f9a6c;
+  --leaf-3: #bfd0ab;
+}
+
+[data-inv-theme="blush"] {
+  --inv-bg: #fff6f7;
+  --inv-panel: #fffbfc;
+  --inv-ink: #4f2a31;
+  --inv-ink-soft: #8a626b;
+  --inv-script: #ad5067;
+  --inv-accent: #b25f75;
+  --inv-on-accent: #fffaf8;
+  --inv-line: rgba(176, 109, 128, 0.5);
+  --floral-1: #bd5c78;
+  --floral-2: #ea99ad;
+  --floral-3: #f7c6d2;
+  --floral-4: #fdeff2;
+  --leaf-1: #5f7f66;
+  --leaf-2: #94b295;
+  --leaf-3: #d2e1cc;
+}
+
+[data-inv-theme="sage"] {
+  --inv-bg: #f5f6f0;
+  --inv-panel: #fbfcf8;
+  --inv-ink: #38423d;
+  --inv-ink-soft: #5f6b64;
+  --inv-script: #4f6350;
+  --inv-accent: #8a6f3f;
+  --inv-on-accent: #fffaf8;
+  --inv-line: rgba(138, 111, 63, 0.45);
+  --floral-1: #b87c73;
+  --floral-2: #dfa9a1;
+  --floral-3: #f2d3cc;
+  --floral-4: #fcf1ea;
+  --leaf-1: #55736b;
+  --leaf-2: #8ba79e;
+  --leaf-3: #cbdad3;
+}
+
+[data-inv-theme="maroon"] {
+  --inv-bg: #481a1d;
+  --inv-panel: #552124;
+  --inv-ink: #f6e8d6;
+  --inv-ink-soft: #d5b9a3;
+  --inv-script: #f3dfc4;
+  --inv-accent: #d8ad72;
+  --inv-on-accent: #35120f;
+  --inv-line: rgba(216, 173, 114, 0.5);
+  --floral-1: #a85c3c;
+  --floral-2: #cf8f66;
+  --floral-3: #ecd0ad;
+  --floral-4: #fbeedb;
+  --leaf-1: #8a5a3c;
+  --leaf-2: #b57f56;
+  --leaf-3: #d9ae80;
+}
+
+/* Hijau — dark green dominates like Maroon: deep green paper, cream ink, champagne accent. */
+[data-inv-theme="mono"] {
+  --inv-bg: #143229;
+  --inv-panel: #1b4034;
+  --inv-ink: #f3efe2;
+  --inv-ink-soft: #bccfc3;
+  --inv-script: #f6efe0;
+  --inv-accent: #d9c79a;
+  --inv-on-accent: #14251d;
+  --inv-line: rgba(217, 199, 154, 0.42);
+  --floral-1: #6f9a82;
+  --floral-2: #a3c2ad;
+  --floral-3: #dde9e0;
+  --floral-4: #ffffff;
+  --leaf-1: #35604f;
+  --leaf-2: #5d8a76;
+  --leaf-3: #9fc2ad;
+}
+
+.inv-kicker {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--inv-ink-soft);
+}
+
+.chip-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--leaf-2) 0 50%, var(--floral-3) 50% 100%);
+  box-shadow: 0 0 0 2px var(--inv-bg), inset 0 0 0 1px var(--inv-line);
+}
+
+/* The invitation still scrolls; the scrollbar itself is hidden so it reads as a card. */
+.inv-screen {
+  scrollbar-width: none;
+}
+
+.inv-screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* Music toggle equaliser (see BackgroundMusic). */
+@keyframes music-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.music-bars span {
+  display: block;
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: music-bar 0.9s ease-in-out infinite;
+}
+
+.music-bars span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.music-bars span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-bars span {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}

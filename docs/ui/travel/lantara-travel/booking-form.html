@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Request — Jelajah Indonesia</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#164C42',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1A4F45',
+        'primary-tint': '#E4F5ED',
+        'dark-forest': '#142522',
+        'on-dark-forest': '#F7F5EF',
+        'surface': '#F7F5EF',
+        'on-surface': '#142522',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#142522',
+        'secondary-text': '#596862',
+        'accent': '#E8C68E',
+        'on-accent': '#271900',
+        'outline': '#DCE4E0',
+        'outline-strong': '#8A938F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'success': '#164C42',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'nav': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['56px', { lineHeight: '64px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-xl-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'nav-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'image-zoom': '450ms',
+        'surface-enter': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-zoom': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared Top Navigation -->
+  <header class="bg-dark-forest text-on-dark-forest sticky top-0 z-40">
+    <nav aria-label="Primary Navigation" class="max-w-[1200px] mx-auto px-6 h-20 flex items-center justify-between gap-6">
+      <a href="#top" class="font-headline text-headline-sm text-on-dark-forest whitespace-nowrap">
+        <span data-design-text-token="headline-sm">Jelajah Indonesia</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#destinations" class="font-nav text-nav-md text-on-dark-forest/85 hover:text-on-dark-forest whitespace-nowrap">
+          <span data-design-text-token="nav-md">Destinations</span>
+        </a>
+        <a href="#packages" class="font-nav text-nav-md text-on-dark-forest/85 hover:text-on-dark-forest whitespace-nowrap">
+          <span data-design-text-token="nav-md">Packages</span>
+        </a>
+        <a href="#about" class="font-nav text-nav-md text-on-dark-forest/85 hover:text-on-dark-forest whitespace-nowrap">
+          <span data-design-text-token="nav-md">About</span>
+        </a>
+        <span class="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg whitespace-nowrap">
+          <span data-design-text-token="label-lg">Book Now</span>
+        </span>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="flex-1 max-w-[1200px] w-full mx-auto px-6 py-section">
+    <div class="flex flex-col gap-3 mb-10 max-w-2xl">
+      <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-on-surface">Request a Trip Booking</h1>
+      <p data-design-text-token="body-lg" class="font-body text-body-lg text-secondary-text text-pretty">
+        Share your preferred destination and travel dates. A coordinator will confirm availability before any reservation is finalized.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Booking Form -->
+      <form id="booking-form" novalidate class="lg:col-span-7 bg-surface-card border border-outline rounded-lg p-6 md:p-8 flex flex-col gap-6">
+        <!-- Error Banner (hidden by default) -->
+        <div id="form-error-banner" role="alert" hidden class="rounded-md bg-error-container border border-error/40 text-on-error-container p-4 flex items-start gap-3">
+          <span class="material-symbols-outlined text-error text-xl mt-0.5" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md">Please check the highlighted fields</span>
+            <span id="form-error-message" class="font-body text-body-sm">Enter your full name, a valid email address, and your WhatsApp number.</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex flex-col gap-1.5 md:col-span-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Destination</span>
+            <select id="field-destination" name="destination" class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <option value="Raja Ampat" selected>Raja Ampat</option>
+              <option value="Bali">Bali</option>
+              <option value="Nusa Tenggara Timur">Nusa Tenggara Timur</option>
+              <option value="Bandung">Bandung</option>
+              <option value="Jakarta">Jakarta</option>
+            </select>
+          </label>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Travel date</span>
+            <input id="field-date" type="date" name="travel_date" value="2027-05-14" required class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </label>
+
+          <label data-component-id="select-native-travelers" data-component-type="select" data-component-variant="native" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Number of travelers</span>
+            <select id="field-travelers" name="travelers" class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <option value="1 Traveler">1 Traveler</option>
+              <option value="2 Travelers" selected>2 Travelers</option>
+              <option value="3 Travelers">3 Travelers</option>
+              <option value="4 Travelers">4 Travelers</option>
+              <option value="5+ Travelers">5+ Travelers</option>
+            </select>
+          </label>
+        </div>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Full name</span>
+          <input id="field-name" type="text" name="full_name" placeholder="Siti Rahmawati" required class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md placeholder:text-secondary-text/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email</span>
+            <input id="field-email" type="email" name="email" placeholder="siti@example.id" required class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md placeholder:text-secondary-text/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">WhatsApp number</span>
+            <input id="field-whatsapp" type="tel" inputmode="tel" name="whatsapp" placeholder="+62 812 3456 7890" required class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md placeholder:text-secondary-text/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Additional notes</span>
+          <textarea id="field-notes" name="notes" rows="3" placeholder="Preferred pace, dietary needs, or flight arrival details" class="w-full px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md placeholder:text-secondary-text/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
+        </label>
+
+        <!-- Success Banner (shown only after valid submission) -->
+        <div id="form-success-banner" role="status" hidden class="rounded-md bg-primary-tint border border-primary/30 text-on-surface p-4 flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary text-xl mt-0.5" aria-hidden="true">check_circle</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-primary">Booking request submitted</span>
+            <span class="font-body text-body-sm text-on-surface">Your request has been received. Your reservation will be confirmed once availability is verified.</span>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button id="submit-btn" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full md:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-8 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change cursor-pointer">
+            <span id="submit-label" data-design-text-token="label-lg">Submit Booking Request</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Booking Summary -->
+      <aside class="lg:col-span-5 bg-surface-card border border-outline rounded-lg p-6 md:p-7 flex flex-col gap-5">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Booking Summary</h2>
+
+        <div class="rounded-md overflow-hidden border border-outline">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAF9_30baqGFP0aIbfNxjS7YFVMb26tfdR-KVGBxik_rMKGBSGt22MOindj6Fkk5OA1nvCcWRzNqC4GfOw3QW4cBIERlDFAKdpKBJbbClK0cf1duTAPfU9PqzLmB6M_Zn8sntPyMRmNelmQ6PbesTpVBrNHDuWtJsJ_AywV6m8d28aKHeq5l8AIQlD0VEE-t2Kmfr45j0xYpv6Sw5lZYk1NpBqdZ0uFdv4dI0N2DpZFnji4n_ABZ-W54RU" alt="Raja Ampat island lagoon" class="w-full h-44 object-cover">
+        </div>
+
+        <dl class="flex flex-col gap-3 py-4 border-y border-outline">
+          <div class="flex items-center justify-between gap-4">
+            <dt class="font-body text-body-sm text-secondary-text">Destination</dt>
+            <dd id="summary-destination" class="font-body text-body-md text-on-surface-card font-semibold">Raja Ampat</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <dt class="font-body text-body-sm text-secondary-text">Travel date</dt>
+            <dd id="summary-date" class="font-body text-body-md text-on-surface-card font-semibold tabular-nums">14 May 2027</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <dt class="font-body text-body-sm text-secondary-text">Travelers</dt>
+            <dd id="summary-travelers" class="font-body text-body-md text-on-surface-card font-semibold">2 Travelers</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <dt class="font-body text-body-sm text-secondary-text">Sample package</dt>
+            <dd class="font-body text-body-md text-on-surface-card font-semibold">5 Days / 4 Nights</dd>
+          </div>
+        </dl>
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text text-pretty">
+          Submitting this form sends a booking request to our Jakarta coordination team. A confirmed reservation is issued only after route and accommodation availability are verified.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="bg-dark-forest text-on-dark-forest border-t border-on-dark-forest/15">
+    <div class="max-w-[1200px] mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
+      <div class="md:col-span-5 flex flex-col gap-3">
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-dark-forest">Jelajah Indonesia</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-dark-forest/80 max-w-sm">
+          Curated Indonesian travel experiences across Bali, Raja Ampat, Nusa Tenggara Timur, Bandung, and Jakarta.
+        </p>
+      </div>
+      <div class="md:col-span-3 flex flex-col gap-3">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-accent">Explore</span>
+        <ul class="flex flex-col gap-2">
+          <li><a href="#destinations" class="font-body text-body-sm text-on-dark-forest/85 hover:text-on-dark-forest">Destinations</a></li>
+          <li><a href="#packages" class="font-body text-body-sm text-on-dark-forest/85 hover:text-on-dark-forest">Packages</a></li>
+          <li><a href="#about" class="font-body text-body-sm text-on-dark-forest/85 hover:text-on-dark-forest">About</a></li>
+        </ul>
+      </div>
+      <div class="md:col-span-4 flex flex-col gap-3">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-accent">Contact</span>
+        <ul class="flex flex-col gap-2 font-body text-body-sm text-on-dark-forest/85">
+          <li>hello@jelajahindonesia.id</li>
+          <li class="tabular-nums">+62 21 5082 4190</li>
+          <li>Jakarta, Indonesia</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var form = document.getElementById('booking-form');
+      var destInput = document.getElementById('field-destination');
+      var dateInput = document.getElementById('field-date');
+      var travInput = document.getElementById('field-travelers');
+      var sumDest = document.getElementById('summary-destination');
+      var sumDate = document.getElementById('summary-date');
+      var sumTrav = document.getElementById('summary-travelers');
+      var errBanner = document.getElementById('form-error-banner');
+      var okBanner = document.getElementById('form-success-banner');
+      var submitBtn = document.getElementById('submit-btn');
+      var submitLabel = document.getElementById('submit-label');
+
+      function syncSummary() {
+        if (sumDest && destInput) sumDest.textContent = destInput.value;
+        if (sumTrav && travInput) sumTrav.textContent = travInput.value;
+        if (sumDate && dateInput && dateInput.value) sumDate.textContent = dateInput.value;
+      }
+
+      if (destInput) destInput.addEventListener('change', syncSummary);
+      if (dateInput) dateInput.addEventListener('change', syncSummary);
+      if (travInput) travInput.addEventListener('change', syncSummary);
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameVal = document.getElementById('field-name').value.trim();
+          var emailVal = document.getElementById('field-email').value.trim();
+          var waVal = document.getElementById('field-whatsapp').value.trim();
+
+          errBanner.hidden = true;
+          okBanner.hidden = true;
+
+          if (!nameVal || !emailVal || emailVal.indexOf('@') === -1 || !waVal) {
+            errBanner.hidden = false;
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitLabel.textContent = 'Sending Request...';
+          setTimeout(function () {
+            submitBtn.disabled = false;
+            submitLabel.textContent = 'Submit Booking Request';
+            okBanner.hidden = false;
+          }, 500);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

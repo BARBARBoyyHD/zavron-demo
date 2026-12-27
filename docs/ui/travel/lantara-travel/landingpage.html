@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jelajah Indonesia — Explore Indonesia, One Trip at a Time</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      /** @type {import('tailwindcss').Config} */
+      globalThis.tailwind = globalThis.tailwind || {};
+      globalThis.tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#164C42",
+              "on-primary": "#FFFFFF",
+              "primary-hover": "#1A4F45",
+              "primary-tint": "#E4F5ED",
+              "dark-forest": "#142522",
+              "on-dark-forest": "#F7F5EF",
+              surface: "#F7F5EF",
+              "on-surface": "#142522",
+              "surface-card": "#FFFFFF",
+              "on-surface-card": "#142522",
+              "secondary-text": "#596862",
+              accent: "#E8C68E",
+              "on-accent": "#271900",
+              outline: "#DCE4E0",
+              "outline-strong": "#8A938F",
+              error: "#BA1A1A",
+              "on-error": "#FFFFFF",
+              "error-container": "#FFEDEA",
+              "on-error-container": "#410002",
+              success: "#164C42",
+              "on-success": "#FFFFFF",
+            },
+            borderRadius: {
+              sm: "8px",
+              DEFAULT: "12px",
+              md: "12px",
+              lg: "16px",
+              xl: "24px",
+              full: "9999px",
+            },
+            spacing: {
+              "gutter-xs": "4px",
+              "gutter-sm": "8px",
+              "gutter-md": "16px",
+              "gutter-lg": "24px",
+              "gutter-xl": "32px",
+              section: "64px",
+              "section-lg": "96px",
+              "page-margin": "24px",
+            },
+            fontFamily: {
+              display: ['"Playfair Display"', "sans-serif"],
+              headline: ['"Playfair Display"', "sans-serif"],
+              body: ['"Manrope"', "sans-serif"],
+              nav: ['"Manrope"', "sans-serif"],
+              label: ['"Manrope"', "sans-serif"],
+            },
+            fontSize: {
+              "display-xl": [
+                "56px",
+                {
+                  lineHeight: "64px",
+                  letterSpacing: "-0.75px",
+                  fontWeight: "600",
+                },
+              ],
+              "display-xl-mobile": [
+                "32px",
+                {
+                  lineHeight: "40px",
+                  letterSpacing: "-0.5px",
+                  fontWeight: "600",
+                },
+              ],
+              "display-lg": [
+                "44px",
+                {
+                  lineHeight: "52px",
+                  letterSpacing: "-0.5px",
+                  fontWeight: "600",
+                },
+              ],
+              "display-lg-mobile": [
+                "30px",
+                {
+                  lineHeight: "38px",
+                  letterSpacing: "-0.25px",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-lg": [
+                "36px",
+                {
+                  lineHeight: "44px",
+                  letterSpacing: "-0.25px",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-lg-mobile": [
+                "26px",
+                { lineHeight: "34px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "headline-md": [
+                "28px",
+                { lineHeight: "36px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "headline-sm": [
+                "22px",
+                { lineHeight: "30px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "body-lg": [
+                "18px",
+                { lineHeight: "28px", letterSpacing: "0px", fontWeight: "400" },
+              ],
+              "body-md": [
+                "16px",
+                { lineHeight: "24px", letterSpacing: "0px", fontWeight: "400" },
+              ],
+              "body-sm": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0px", fontWeight: "400" },
+              ],
+              "nav-md": [
+                "15px",
+                { lineHeight: "20px", letterSpacing: "0px", fontWeight: "500" },
+              ],
+              "label-lg": [
+                "15px",
+                { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "label-md": [
+                "13px",
+                {
+                  lineHeight: "18px",
+                  letterSpacing: "0.25px",
+                  fontWeight: "600",
+                },
+              ],
+              "label-sm": [
+                "12px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.25px",
+                  fontWeight: "500",
+                },
+              ],
+            },
+            transitionDuration: {
+              "state-change": "180ms",
+              "image-zoom": "450ms",
+              "surface-enter": "300ms",
+            },
+            transitionDelay: {
+              "state-change": "0ms",
+              "image-zoom": "0ms",
+              "surface-enter": "0ms",
+            },
+            transitionTimingFunction: {
+              "state-change": "ease-out",
+              "image-zoom": "cubic-bezier(0.2, 0, 0, 1)",
+              "surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
+            },
+          },
+        },
+      };
+      if (typeof module !== "undefined")
+        module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+      rel="stylesheet"
+    />
+    <style>
+      .material-symbols-outlined,
+      .material-symbols-rounded,
+      .material-symbols-sharp,
+      .material-icons {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col"
+    data-stitch-vh="min-h-[1024px]===min-h-screen"
+  >
+    <!-- Transparent Navigation over Hero -->
+    <header
+      id="site-header"
+      class="fixed top-0 left-0 right-0 z-40 transition-colors duration-state-change ease-state-change"
+    >
+      <nav
+        aria-label="Primary Navigation"
+        class="max-w-[1200px] mx-auto px-6 h-20 flex items-center justify-between gap-6"
+      >
+        <a
+          href="#top"
+          class="font-headline text-headline-sm text-on-primary whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+        >
+          <span data-design-text-token="headline-sm">Jelajah Indonesia</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8">
+          <a
+            href="#destinations"
+            class="font-nav text-nav-md text-on-primary/90 hover:text-on-primary transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="nav-md">Destinations</span>
+          </a>
+          <a
+            href="#packages"
+            class="font-nav text-nav-md text-on-primary/90 hover:text-on-primary transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="nav-md">Packages</span>
+          </a>
+          <a
+            href="#about"
+            class="font-nav text-nav-md text-on-primary/90 hover:text-on-primary transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="nav-md">About</span>
+          </a>
+          <a
+            href="#booking-panel"
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            class="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="label-lg">Book Now</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Full-Bleed Cinematic Hero -->
+      <section
+        class="relative min-h-[921px] w-full flex items-center justify-center overflow-hidden bg-dark-forest"
+        data-stitch-vh="min-h-[921px]===min-h-[90vh]"
+      >
+        <img
+          src="https://lh3.googleusercontent.com/aida/ALJJyrCQq5Z77skSQ3PTUIVOzlbuVC2btx_B-3fc4wIesn3HBR6urEBZ96z_g8XA5qQwDlt8DDsxxGFD9-mWvQSNO7R1pU2EJ3aGufQ_gDPdHw_H9nm2SLS1JNoAJatDs3eLEmNC4Iv6akjfttmjgoTjig9aglIJ6erw8-g9QJvIrfUhd7aQzjSpMAqvWP1rRAouOLF-WAOhX8tybMvoRrm6WwLzUwyc5IpSoYaMeSEpei2kLjM198uHNYpDyQ"
+          alt="Aerial view of Raja Ampat limestone islands surrounded by turquoise water in natural sunlight"
+          class="absolute inset-0 w-full h-full object-cover"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-b from-dark-forest/65 via-dark-forest/45 to-dark-forest/55"
+          aria-hidden="true"
+        ></div>
+
+        <div
+          class="relative z-10 max-w-[1200px] w-full mx-auto px-6 pt-28 pb-16 flex flex-col items-center text-center gap-8"
+        >
+          <div class="max-w-3xl flex flex-col items-center gap-5">
+            <h1
+              data-design-text-token="display-xl"
+              class="font-headline text-display-xl text-on-primary text-balance"
+            >
+              Explore Indonesia,<br />One Trip at a Time.
+            </h1>
+            <p
+              data-design-text-token="body-lg"
+              class="font-body text-body-lg text-on-primary/90 max-w-2xl text-pretty"
+            >
+              Discover Bali&#39;s coast, Raja Ampat&#39;s islands, and the many
+              journeys waiting across Indonesia.
+            </p>
+          </div>
+
+          <!-- Compact Light Ivory Booking Panel -->
+          <form
+            id="booking-panel"
+            action="#booking"
+            method="get"
+            class="w-full max-w-[940px] bg-surface text-on-surface rounded-lg p-5 md:p-6 border border-outline text-left"
+          >
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div class="md:col-span-4">
+                <label
+                  data-component-id="select-native"
+                  data-component-type="select"
+                  data-component-variant="native"
+                  class="flex flex-col gap-1.5"
+                >
+                  <span
+                    data-design-text-token="label-md"
+                    class="font-label text-label-md text-on-surface"
+                    >Destination</span
+                  >
+                  <select
+                    name="destination"
+                    class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change"
+                  >
+                    <option value="raja-ampat" selected>Raja Ampat</option>
+                    <option value="bali">Bali</option>
+                    <option value="ntt">Nusa Tenggara Timur</option>
+                    <option value="bandung">Bandung</option>
+                    <option value="jakarta">Jakarta</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="md:col-span-3">
+                <label
+                  data-component-id="input-field-icon"
+                  data-component-type="input-field"
+                  data-component-variant="with-icon"
+                  class="flex flex-col gap-1.5"
+                >
+                  <span
+                    data-design-text-token="label-md"
+                    class="font-label text-label-md text-on-surface"
+                    >Travel Date</span
+                  >
+                  <input
+                    type="date"
+                    name="travel_date"
+                    value="2027-05-14"
+                    class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change"
+                  />
+                </label>
+              </div>
+
+              <div class="md:col-span-3">
+                <label
+                  data-component-id="select-native-travelers"
+                  data-component-type="select"
+                  data-component-variant="native"
+                  class="flex flex-col gap-1.5"
+                >
+                  <span
+                    data-design-text-token="label-md"
+                    class="font-label text-label-md text-on-surface"
+                    >Travelers</span
+                  >
+                  <select
+                    name="travelers"
+                    class="w-full min-h-[48px] px-4 py-3 rounded-md border border-outline-strong bg-surface-card text-on-surface text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change"
+                  >
+                    <option value="1">1 Traveler</option>
+                    <option value="2" selected>2 Travelers</option>
+                    <option value="3">3 Travelers</option>
+                    <option value="4">4 Travelers</option>
+                    <option value="5+">5+ Travelers</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="md:col-span-2">
+                <button
+                  type="submit"
+                  data-component-id="button-primary"
+                  data-component-type="button"
+                  data-component-variant="primary"
+                  class="w-full inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap"
+                >
+                  <span data-design-text-token="label-lg">Book Now</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Explore Destinations -->
+      <section
+        id="destinations"
+        class="max-w-[1200px] mx-auto px-6 py-section-lg"
+      >
+        <div
+          class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10"
+        >
+          <h2
+            data-design-text-token="headline-lg"
+            class="font-headline text-headline-lg text-on-surface"
+          >
+            Explore Destinations
+          </h2>
+          <p
+            data-design-text-token="body-md"
+            class="font-body text-body-md text-secondary-text max-w-md"
+          >
+            Five distinct regions across the archipelago, from highland tea
+            estates to remote marine sanctuaries.
+          </p>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch"
+        >
+          <!-- Bali -->
+          <a
+            href="#destination-bali"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="group h-full rounded-lg bg-surface-card border border-outline overflow-hidden flex flex-col hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden bg-primary-tint">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrDRfA_i8kYcwbMEMwKx1I2q9W560VYaeP44FkvHh0DpXJLW7XqG-d4J1sFKkF7UUiueOsqVhndWLlV20vTwnUpz6h4q1aKS65lpk-rTNESRSK6pHRjicwvfvoLzv_rg1Lo_wvZC6lTFq4K9EJ0qeyWyCDPFHGy9lWGNUI4SS3N6HmWEnjYsOPH1HWy-Z5mgGsXhmRgktTtwVdS4XNBX3oKo_BAB8szJ1wWn8wn8KkV1tdPtOQ"
+                alt="Terraced rice fields in Bali at morning light"
+                class="w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="p-6 flex flex-col gap-3 flex-1 justify-between">
+              <div class="flex flex-col gap-1.5">
+                <h3
+                  data-design-text-token="headline-sm"
+                  class="font-headline text-headline-sm text-on-surface-card"
+                >
+                  Bali
+                </h3>
+                <p
+                  data-design-text-token="body-sm"
+                  class="text-body-sm text-secondary-text"
+                >
+                  Bali Province
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="text-body-md text-secondary-text pt-1"
+                >
+                  Beaches, temples, and rice terraces.
+                </p>
+              </div>
+              <div
+                class="inline-flex items-center gap-2 text-primary font-label text-label-lg pt-2"
+              >
+                <span data-design-text-token="label-lg">Explore</span>
+                <span
+                  class="material-symbols-outlined text-lg"
+                  aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </div>
+            </div>
+          </a>
+
+          <!-- Raja Ampat -->
+          <a
+            href="#destination-raja-ampat"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="group h-full rounded-lg bg-surface-card border border-outline overflow-hidden flex flex-col hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden bg-primary-tint">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrAF9_30baqGFP0aIbfNxjS7YFVMb26tfdR-KVGBxik_rMKGBSGt22MOindj6Fkk5OA1nvCcWRzNqC4GfOw3QW4cBIERlDFAKdpKBJbbClK0cf1duTAPfU9PqzLmB6M_Zn8sntPyMRmNelmQ6PbesTpVBrNHDuWtJsJ_AywV6m8d28aKHeq5l8AIQlD0VEE-t2Kmfr45j0xYpv6Sw5lZYk1NpBqdZ0uFdv4dI0N2DpZFnji4n_ABZ-W54RU"
+                alt="Piaynemo limestone islands and turquoise lagoon in Raja Ampat"
+                class="w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="p-6 flex flex-col gap-3 flex-1 justify-between">
+              <div class="flex flex-col gap-1.5">
+                <h3
+                  data-design-text-token="headline-sm"
+                  class="font-headline text-headline-sm text-on-surface-card"
+                >
+                  Raja Ampat
+                </h3>
+                <p
+                  data-design-text-token="body-sm"
+                  class="text-body-sm text-secondary-text"
+                >
+                  Southwest Papua
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="text-body-md text-secondary-text pt-1"
+                >
+                  Limestone islands and clear turquoise waters.
+                </p>
+              </div>
+              <div
+                class="inline-flex items-center gap-2 text-primary font-label text-label-lg pt-2"
+              >
+                <span data-design-text-token="label-lg">Explore</span>
+                <span
+                  class="material-symbols-outlined text-lg"
+                  aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </div>
+            </div>
+          </a>
+
+          <!-- Nusa Tenggara Timur -->
+          <a
+            href="#destination-ntt"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="group h-full rounded-lg bg-surface-card border border-outline overflow-hidden flex flex-col hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden bg-primary-tint">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrAf3D3Lh3mVUbqNZu0D3MXG42bQ9hfwCXLwi6GloZJrxVS1V5lgP3cRPuJfm31tPU56ZgMLmzNAZDnnwRr69hcuR63n88RHk45ahyGZnOpHJV23hkrmR4nySlYu8Fmcom5vk_y35wpDAdRR7ykFssOSEfNXrxrtDITeemx-qOzbHGiNKLShOv1REp38Giyk6_pNTjw6ggrPCDtjBgeXU8vjIakmP-8sJtd45yUfqjwlwEIy"
+                alt="Rolling island hills and coastline at Padar Island, Nusa Tenggara Timur"
+                class="w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="p-6 flex flex-col gap-3 flex-1 justify-between">
+              <div class="flex flex-col gap-1.5">
+                <h3
+                  data-design-text-token="headline-sm"
+                  class="font-headline text-headline-sm text-on-surface-card"
+                >
+                  Nusa Tenggara Timur
+                </h3>
+                <p
+                  data-design-text-token="body-sm"
+                  class="text-body-sm text-secondary-text"
+                >
+                  East Nusa Tenggara
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="text-body-md text-secondary-text pt-1"
+                >
+                  Flores, Komodo, and scenic island landscapes.
+                </p>
+              </div>
+              <div
+                class="inline-flex items-center gap-2 text-primary font-label text-label-lg pt-2"
+              >
+                <span data-design-text-token="label-lg">Explore</span>
+                <span
+                  class="material-symbols-outlined text-lg"
+                  aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </div>
+            </div>
+          </a>
+
+          <!-- Bandung -->
+          <a
+            href="#destination-bandung"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="group h-full rounded-lg bg-surface-card border border-outline overflow-hidden flex flex-col hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden bg-primary-tint">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrAEyXSqUd9jdxTjhRt0_kcFzmCk1ztKIQq8W32E4McaCMd-JQ3o34oWtaGzT3-6zebpAAaWmhsRI_9IKSP-bNbGvgOMRuTJD-aHixSDYaRY1sJFxp5bYIQckYeq8gUrkoG2NB-Yk7BA3TNBlUe58Ystkf4NvpILBrFYoOHz47KFcXocPw-f71D95PcdAGWAp-ToFnj5NGkXGDm1pCxCJf414QW2cZukUd9eU06iVCAo0vUGN_c1pA"
+                alt="Cool highland tea plantations and mountains near Bandung"
+                class="w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="p-6 flex flex-col gap-3 flex-1 justify-between">
+              <div class="flex flex-col gap-1.5">
+                <h3
+                  data-design-text-token="headline-sm"
+                  class="font-headline text-headline-sm text-on-surface-card"
+                >
+                  Bandung
+                </h3>
+                <p
+                  data-design-text-token="body-sm"
+                  class="text-body-sm text-secondary-text"
+                >
+                  West Java
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="text-body-md text-secondary-text pt-1"
+                >
+                  Mountain views, cool highlands, and creative city spaces.
+                </p>
+              </div>
+              <div
+                class="inline-flex items-center gap-2 text-primary font-label text-label-lg pt-2"
+              >
+                <span data-design-text-token="label-lg">Explore</span>
+                <span
+                  class="material-symbols-outlined text-lg"
+                  aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </div>
+            </div>
+          </a>
+
+          <!-- Jakarta -->
+          <a
+            href="#destination-jakarta"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="group h-full rounded-lg bg-surface-card border border-outline overflow-hidden flex flex-col hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden bg-primary-tint">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrCuWOreROLH_etGPehwKio3kjfrjMeHdaiwjPGc384nJpVRNV1AjRftiClO8kubn2VLpe1DDT_n8kZr01NkVwamO5N5JPjspQNFXxy0cU4R_Fgb-ACmYNLtZ9V3xnKCA-rub6YnTVk0VwqRqCxsaIJkzhTrXbMmeGDaxUCt7tqSqVBDQ8Plx7ZAza2zZu4wqWTOHOUq1qKAKr3jKnLWT3p81-8Opj3qARK_lfW_LVMlUSlsZAMmzA"
+                alt="Historic Kota Tua heritage square in Jakarta"
+                class="w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="p-6 flex flex-col gap-3 flex-1 justify-between">
+              <div class="flex flex-col gap-1.5">
+                <h3
+                  data-design-text-token="headline-sm"
+                  class="font-headline text-headline-sm text-on-surface-card"
+                >
+                  Jakarta
+                </h3>
+                <p
+                  data-design-text-token="body-sm"
+                  class="text-body-sm text-secondary-text"
+                >
+                  DKI Jakarta
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="text-body-md text-secondary-text pt-1"
+                >
+                  Museums, food, and urban culture.
+                </p>
+              </div>
+              <div
+                class="inline-flex items-center gap-2 text-primary font-label text-label-lg pt-2"
+              >
+                <span data-design-text-token="label-lg">Explore</span>
+                <span
+                  class="material-symbols-outlined text-lg"
+                  aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Featured Trips / Travel Packages -->
+      <section id="packages" class="max-w-[1200px] mx-auto px-6 pb-section-lg">
+        <div
+          class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10"
+        >
+          <h2
+            data-design-text-token="headline-lg"
+            class="font-headline text-headline-lg text-on-surface"
+          >
+            Travel Packages
+          </h2>
+          <p
+            data-design-text-token="body-md"
+            class="font-body text-body-md text-secondary-text max-w-md"
+          >
+            Sample itineraries designed around regional seasons, local guides,
+            and unhurried pacing.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+          <!-- Package 1 -->
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            class="h-full rounded-lg bg-surface-card border border-outline overflow-hidden flex flex-col justify-between"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden bg-primary-tint">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrAF9_30baqGFP0aIbfNxjS7YFVMb26tfdR-KVGBxik_rMKGBSGt22MOindj6Fkk5OA1nvCcWRzNqC4GfOw3QW4cBIERlDFAKdpKBJbbClK0cf1duTAPfU9PqzLmB6M_Zn8sntPyMRmNelmQ6PbesTpVBrNHDuWtJsJ_AywV6m8d28aKHeq5l8AIQlD0VEE-t2Kmfr45j0xYpv6Sw5lZYk1NpBqdZ0uFdv4dI0N2DpZFnji4n_ABZ-W54RU"
+                alt="Raja Ampat island lagoon"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3
+                  data-design-text-token="headline-sm"
+                  class="font-headline text-headline-sm text-on-surface-card"
+                >
+                  Piaynemo &amp; Wayag Island Voyage
+                </h3>
+                <p
+                  data-design-text-token="body-sm"
+                  class="text-body-sm text-secondary-text"
+                >
+                  Raja Ampat · 5 Days / 4 Nights
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="text-body-md text-on-surface-card font-semibold tabular-nums pt-1"
+                >
+                  Sample Package · From IDR 14,500,000
+                </p>
+              </div>
+              <footer class="pt-2">
+                <a
+                  href="#package-raja-ampat"
+                  data-component-id="button-secondary"
+                  data-component-type="button"
+                  data-component-variant="secondary"
+                  class="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-full bg-transparent border border-on-surface text-on-surface font-label text-label-lg hover:bg-on-surface/5 transition-colors duration-state-change ease-state-change"
+                >
+                  <span data-design-text-token="label-lg">View Trip</span>
+                </a>
+              </footer>
+            </div>
+          </article>
+
+          <!-- Package 2 -->
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            class="h-full rounded-lg bg-surface-card border border-outline overflow-hidden flex flex-col justify-between"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden bg-primary-tint">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrB2iV20NcUwkO7KZ5EtuCXP1fTzMRX6a98UDooykKXpq3SyP9dxweL24tLUXPBYO1Idj08QA5dDkwEE6CKbPmd6nySyKkNjoSQ5PlyhbEyMA4I8C6eGGF5GU5t3lyM1TSApCVEkZ24WRZDIX0u1Hv53b_Xv0aPNHDsCS5HwLuGcUvlChaBUvcZImFUWdINVcMI-bDlwNNhFgv4Xo4T5djGsTR_a2VsXjZjFEUnWKog9yWCQ7QPjtfdoTw"
+                alt="Coastal cliffs and turquoise water in Bali"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3
+                  data-design-text-token="headline-sm"
+                  class="font-headline text-headline-sm text-on-surface-card"
+                >
+                  Ubud Highlands &amp; Southern Coast
+                </h3>
+                <p
+                  data-design-text-token="body-sm"
+                  class="text-body-sm text-secondary-text"
+                >
+                  Bali · 4 Days / 3 Nights
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="text-body-md text-on-surface-card font-semibold tabular-nums pt-1"
+                >
+                  Sample Package · From IDR 6,800,000
+                </p>
+              </div>
+              <footer class="pt-2">
+                <a
+                  href="#package-bali"
+                  data-component-id="button-secondary"
+                  data-component-type="button"
+                  data-component-variant="secondary"
+                  class="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-full bg-transparent border border-on-surface text-on-surface font-label text-label-lg hover:bg-on-surface/5 transition-colors duration-state-change ease-state-change"
+                >
+                  <span data-design-text-token="label-lg">View Trip</span>
+                </a>
+              </footer>
+            </div>
+          </article>
+
+          <!-- Package 3 -->
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            class="h-full rounded-lg bg-surface-card border border-outline overflow-hidden flex flex-col justify-between"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden bg-primary-tint">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrBQS5rMyYmgOHev4Q-xANH0wF1rWuDk0ytBGsCFRS2hZNGO7UXDmysxcOxbdMdVEH2Sn5s1QHpRVYoBj7Jre-mu0MGPzQqdgFG6TZGCXkzfF6QXVGCgO3CcKpWjiGeyw_uoSYFTpzq6i99ff1-FobWMJ2oBGfdY_XGTvRRdoHt4vWg7KdyEAczL5smap3hzYI-Ek2i6x1Nl_5I_5SLJFETlqNiU8Ns7umulnM_wmwxOXTxBgAQIkyefrZ4"
+                alt="Turquoise bay and islands in Flores, Nusa Tenggara Timur"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3
+                  data-design-text-token="headline-sm"
+                  class="font-headline text-headline-sm text-on-surface-card"
+                >
+                  Flores &amp; Komodo Archipelago
+                </h3>
+                <p
+                  data-design-text-token="body-sm"
+                  class="text-body-sm text-secondary-text"
+                >
+                  Nusa Tenggara Timur · 4 Days / 3 Nights
+                </p>
+                <p
+                  data-design-text-token="body-md"
+                  class="text-body-md text-on-surface-card font-semibold tabular-nums pt-1"
+                >
+                  Sample Package · From IDR 9,200,000
+                </p>
+              </div>
+              <footer class="pt-2">
+                <a
+                  href="#package-ntt"
+                  data-component-id="button-secondary"
+                  data-component-type="button"
+                  data-component-variant="secondary"
+                  class="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-full bg-transparent border border-on-surface text-on-surface font-label text-label-lg hover:bg-on-surface/5 transition-colors duration-state-change ease-state-change"
+                >
+                  <span data-design-text-token="label-lg">View Trip</span>
+                </a>
+              </footer>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="max-w-[1200px] mx-auto px-6 pb-section-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div
+            class="lg:col-span-6 rounded-lg overflow-hidden border border-outline bg-surface-card"
+          >
+            <img
+              src="https://lh3.googleusercontent.com/aida/ALJJyrA2dl-ZQrckIZyURpY2AQvZWN-p98sHdNZcoWqtIJfC0Pv63w4AiQ7l8u9QJWEONPuR2sc3FLI_3VDL0rv93YZOR2U1U-1zhpfBeAkODiNrl-3mkX7WxYwDEgGi_VGMp6lOiVWPrKqO584ozEQ81RLTqPt7ITG5_COIG_U602vl2eJHTHhCKUAp1a1JQTSXIew0FFDOg9Eapsk4zqSz1n_OeOXvk64Ory4Cdjf554cu4myv0k48Wpdw3bk"
+              alt="Traditional Indonesian wooden pinisi sailboat anchored in calm waters at golden hour"
+              class="w-full aspect-[4/3] object-cover"
+            />
+          </div>
+          <div class="lg:col-span-6 flex flex-col gap-5">
+            <h2
+              data-design-text-token="headline-lg"
+              class="font-headline text-headline-lg text-on-surface"
+            >
+              Travel Across Indonesia
+            </h2>
+            <p
+              data-design-text-token="body-lg"
+              class="font-body text-body-lg text-secondary-text max-w-prose text-pretty"
+            >
+              Jelajah Indonesia connects travelers with thoughtfully paced
+              journeys across the Indonesian archipelago. Working directly with
+              regional hosts, boat crews, and local guides, we help you plan
+              trips to Bali, Raja Ampat, Nusa Tenggara Timur, Bandung, and
+              Jakarta with clear logistics and transparent pricing.
+            </p>
+            <p
+              data-design-text-token="body-md"
+              class="font-body text-body-md text-secondary-text max-w-prose text-pretty"
+            >
+              Every booking request is reviewed by a trip coordinator who
+              confirms seasonal routes, domestic transfers, and accommodation
+              availability before your reservation is finalized.
+            </p>
+            <div class="pt-2">
+              <a
+                href="#booking-panel"
+                data-component-id="button-primary"
+                data-component-type="button"
+                data-component-variant="primary"
+                class="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change ease-state-change"
+              >
+                <span data-design-text-token="label-lg">Plan Your Trip</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dark Forest Green Footer -->
+    <footer
+      class="bg-dark-forest text-on-dark-forest border-t border-on-dark-forest/15"
+    >
+      <div
+        class="max-w-[1200px] mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-12 gap-10"
+      >
+        <div class="md:col-span-5 flex flex-col gap-3">
+          <span
+            data-design-text-token="headline-sm"
+            class="font-headline text-headline-sm text-on-dark-forest"
+            >Jelajah Indonesia</span
+          >
+          <p
+            data-design-text-token="body-sm"
+            class="font-body text-body-sm text-on-dark-forest/80 max-w-sm"
+          >
+            Curated Indonesian travel experiences across Bali, Raja Ampat, Nusa
+            Tenggara Timur, Bandung, and Jakarta.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-3">
+          <span
+            data-design-text-token="label-md"
+            class="font-label text-label-md text-accent"
+            >Explore</span
+          >
+          <ul class="flex flex-col gap-2">
+            <li>
+              <a
+                href="#destinations"
+                class="font-body text-body-sm text-on-dark-forest/85 hover:text-on-dark-forest transition-colors"
+                >Destinations</a
+              >
+            </li>
+            <li>
+              <a
+                href="#packages"
+                class="font-body text-body-sm text-on-dark-forest/85 hover:text-on-dark-forest transition-colors"
+                >Packages</a
+              >
+            </li>
+            <li>
+              <a
+                href="#about"
+                class="font-body text-body-sm text-on-dark-forest/85 hover:text-on-dark-forest transition-colors"
+                >About</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-3">
+          <span
+            data-design-text-token="label-md"
+            class="font-label text-label-md text-accent"
+            >Contact</span
+          >
+          <ul
+            class="flex flex-col gap-2 font-body text-body-sm text-on-dark-forest/85"
+          >
+            <li>hello@jelajahindonesia.id</li>
+            <li class="tabular-nums">+62 21 5082 4190</li>
+            <li>Jakarta, Indonesia</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var header = document.getElementById("site-header");
+        if (!header) return;
+        function onScroll() {
+          if (window.scrollY > 40) {
+            header.classList.add("bg-dark-forest/95");
+          } else {
+            header.classList.remove("bg-dark-forest/95");
+          }
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+      })();
+    </script>
+  </body>
+</html>

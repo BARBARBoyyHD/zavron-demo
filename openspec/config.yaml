@@ -1,0 +1,37 @@
+schema: spec-driven
+
+context: |
+  # Zavron-Demo — Lantara Travel (Jelajah Indonesia)
+
+  Pitch demo of the travel booking platform described in
+  docs/spec/lantara-travel/spec.md and docs/spec/lantara-travel/DESIGN.md,
+  with visual references in docs/ui/travel/lantara-travel/*.html.
+
+  ## Scope of the demo
+  - Public website: landing, destinations, packages, booking request, about, contact.
+  - Admin dashboard: auth (demo), dashboard, bookings, customers, payments, audit log.
+  - CMS: destinations, packages (with itinerary), homepage content, static pages, media library, users, settings.
+  - Persistence: browser localStorage only (no server, no database). Seeded on first load.
+
+  ## Tech stack
+  - Next.js 16.5.3 (App Router, Turbopack), React 19, TypeScript strict
+  - Tailwind CSS v4 (CSS-first tokens in src/app/globals.css)
+  - shadcn/ui primitives (Radix), motion (motion/react), react-icons (lucide set, react-icons/lu)
+  - Zod for validation, react-hook-form for forms
+  - Images: Unsplash URLs with graceful fallback
+
+  ## Brand
+  Brand strings live in apps/lantara-travel/src/lib/brand.ts. UI references use
+  "Jelajah Indonesia"; spec.md uses "Nusantara Trails". One-line rename.
+
+  ## Rules
+  - Read AGENTS.md at the repo root before implementing.
+  - No eyebrow labels, no fake testimonials/ratings/statistics, no gradient text, no AI slop.
+  - Money is integer rupiah (IDR) — never floating point.
+  - Do not claim payment or reservation confirmation unless it was actually recorded.
+
+rules:
+  proposal:
+    - Keep proposals short: Why, What Changes, Capabilities, Impact, Non-goals.
+  tasks:
+    - Group tasks by phase with markdown checkboxes; each task verifiable.

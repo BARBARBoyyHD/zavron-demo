@@ -1,0 +1,58 @@
+# ── Dependencies ───────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.bun/
+
+# ── Next.js / build output ─────────────────────────────────────
+.next/
+out/
+dist/
+build/
+.turbo/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# ── Environment (real values stay on the machine) ──────────────
+.env
+.env.*
+!.env.example
+
+# ── Local databases & runtime data (SQLite is re-seeded on first run) ──
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+/apps/wedding-site/data/
+
+# ── Logs & debug ───────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Test output ────────────────────────────────────────────────
+coverage/
+playwright-report/
+test-results/
+
+# ── OS / editor junk ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ── Keys / certificates ────────────────────────────────────────
+*.pem
+*.key

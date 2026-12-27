@@ -1,0 +1,46 @@
+"use client"
+
+import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { LuCircleCheck, LuInfo, LuTriangleAlert, LuOctagonX, LuLoaderCircle } from "react-icons/lu"
+
+const Toaster = ({ ...props }: ToasterProps) => {
+  return (
+    <Sonner
+      theme="light"
+      className="toaster group"
+      icons={{
+        success: (
+          <LuCircleCheck className="size-4" />
+        ),
+        info: (
+          <LuInfo className="size-4" />
+        ),
+        warning: (
+          <LuTriangleAlert className="size-4" />
+        ),
+        error: (
+          <LuOctagonX className="size-4" />
+        ),
+        loading: (
+          <LuLoaderCircle className="size-4 animate-spin" />
+        ),
+      }}
+      style={
+        {
+          "--normal-bg": "var(--popover)",
+          "--normal-text": "var(--popover-foreground)",
+          "--normal-border": "var(--border)",
+          "--border-radius": "var(--radius)",
+        } as React.CSSProperties
+      }
+      toastOptions={{
+        classNames: {
+          toast: "cn-toast",
+        },
+      }}
+      {...props}
+    />
+  )
+}
+
+export { Toaster }
